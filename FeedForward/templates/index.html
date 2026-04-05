@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed Forward — From Surplus to Service</title>
+  <link rel="icon" href="/static/images/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="/static/images/logo-light.png" alt="Logo" height="46px">
+      <div>
+        <div style="color:#fff;font-family:'Playfair Display',serif;font-size:1.3rem;">Feed Forward</div>
+        <div style="color:rgba(255,255,255,.65);font-size:.7rem;font-style:italic;">From Surplus to Service</div>
+      </div>
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      {% if service=="receiver" %}<a href="/subscribe">Subscription</a>{% endif %}
+      <a href="/about">About</a>
+      <a href="/#contact">Contact</a>
+      {% if auth %}<a href="/logout">Logout</a>{% else %}<a href="/login">Login</a>{% endif %}
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">From Surplus To Service</h1>
+      <p style="font-size:1.05rem;margin-bottom:26px;">Extra food is not waste — it can fill empty stomachs and build stronger communities.</p>
+      {% if not auth %}
+        <a href="/login" style="text-decoration:none;"><button class="submit-btn" style="margin-right:12px;"><i class="fa fa-shopping-bag"></i> Order Now</button></a>
+        <a href="/login" style="text-decoration:none;"><button class="submit-btn"><i class="fa fa-plus"></i> Add Listing</button></a>
+      {% endif %}
+      {% if service=="receiver" %}
+        <a href="/receiver" style="text-decoration:none;"><button class="submit-btn" style="margin-right:12px;"><i class="fa fa-utensils"></i> Browse Food</button></a>
+        <a href="/delivery" style="text-decoration:none;"><button class="submit-btn"><i class="fa fa-truck"></i> My Orders</button></a>
+      {% endif %}
+      {% if service=="provider" %}
+        <a href="/provider" style="text-decoration:none;"><button class="submit-btn" style="margin-right:12px;"><i class="fa fa-plus"></i> Add Food</button></a>
+        <a href="/delivery" style="text-decoration:none;"><button class="submit-btn"><i class="fa fa-truck"></i> Deliveries</button></a>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="products">
+    <h2 class="section-title">Our Partner Caterers</h2>
+    <div class="product-grid">
+      <div class="product-card"><img src="/static/images/grace.png" alt="Grace Caterers" class="product-image"></div>
+      <div class="product-card"><img src="/static/images/fusion.png" alt="Fusion Caterers" class="product-image"></div>
+      <div class="product-card" style="display:flex;align-items:center;justify-content:center;">
+        <img src="/static/images/proodle.png" alt="Proodle" class="product-image" style="width:220px;height:auto;">
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2 class="section-title">Why Choose Us</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <i class="fa fa-map-marked-alt feature-icon"></i>
+        <h3>Live Delivery Maps</h3>
+        <p>Track your food delivery in real-time on an interactive Google Map.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fa fa-bell feature-icon"></i>
+        <h3>Push Notifications</h3>
+        <p>Get instant alerts when new food is available near your location.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fa fa-clock feature-icon"></i>
+        <h3>Real-Time Expiry</h3>
+        <p>Listings auto-expire so you always see fresh, available food only.</p>
+      </div>
+      <div class="feature-card">
+        <i class="fa fa-dollar-sign feature-icon"></i>
+        <h3>Free & Subsidised</h3>
+        <p>Surplus food distributed free or at minimal cost. No waste, just care.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews">
+    <h2 class="section-title">What People Say</h2>
+    <div class="review-slider">
+      <div class="review-card"><div class="stars">★★★★★</div><p>"Best use of surplus food — knowing it reaches someone in need is truly fulfilling!"</p><h4>— Ravi Kumar, Mumbai Helpers</h4></div>
+      <div class="review-card"><div class="stars">★★★★★</div><p>"The real-time delivery map is incredible. We know exactly when food arrives."</p><h4>— Mohini Singh, Punjab Shelters</h4></div>
+      <div class="review-card"><div class="stars">★★★★★</div><p>"Simple signup, instant notifications, and fresh food every day. Love it!"</p><h4>— Priya R., Receiver</h4></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2 class="section-title">Contact Us</h2>
+    <div class="contact-form">
+      <div class="form-group"><input type="text" placeholder="Your Name"></div>
+      <div class="form-group"><input type="email" placeholder="Your Email"></div>
+      <div class="form-group"><textarea placeholder="Your Message" rows="5"></textarea></div>
+      <button class="submit-btn">Send Message</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h3>About Us</h3>
+        <p>Connecting surplus food with those who need it most, one meal at a time.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <p><a href="/receiver">Browse Food</a></p>
+        <p><a href="/provider">Add Listing</a></p>
+        <p><a href="/subscribe">Subscribe</a></p>
+        <p><a href="/delivery">Track Delivery</a></p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>VIT Chennai,<br>Vandalur-Kelambakkam road, 600127</p>
+        <a href="mailto:sumitkumar.patnaik2023@vitstudent.ac.in">sumitkumar.patnaik2023@vitstudent.ac.in</a>
+        <p>+91 8109101249</p>
+      </div>
+    </div>
+    <div style="text-align:center;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);margin-top:10px;">
+      <p>&copy; 2025 Feed Forward. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

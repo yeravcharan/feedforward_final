@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Feed Forward</title>
+  <link rel="icon" href="/static/images/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root{--green:#1a6b3c;--lime:#7ec845;--cream:#faf7f2;--muted:#6b7c6b;--red:#e05252;}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif;}
+    body{min-height:100vh;background:linear-gradient(135deg,#0a3d20 0%,#1a6b3c 60%,#7ec845 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+    .card{background:#fff;border-radius:24px;padding:44px 40px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:fadeIn .5s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .logo-wrap{text-align:center;margin-bottom:28px;}
+    .logo-wrap img{height:56px;margin-bottom:10px;}
+    .logo-wrap h1{font-family:'Playfair Display',serif;font-size:1.75rem;color:#1c2b1a;margin-bottom:4px;}
+    .logo-wrap p{color:var(--muted);font-size:.88rem;}
+    label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+    .form-group{position:relative;margin-bottom:18px;}
+    .form-group input, .form-group select{width:100%;padding:13px 16px 13px 44px;border:1.5px solid #dde8d8;border-radius:12px;font-size:.93rem;font-family:inherit;background:#fcfdf9;outline:none;transition:.2s;appearance:none;}
+    .form-group input:focus, .form-group select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+    .form-group i.field-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.88rem;pointer-events:none;}
+    .error{color:var(--red);font-size:.78rem;margin-top:3px;}
+    /* Role selector */
+    .role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+    .role-option{border:2px solid #dde8d8;border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:.2s;}
+    .role-option:hover{border-color:var(--lime);}
+    .role-option.selected{border-color:var(--green);background:#edfaf1;}
+    .role-option i{font-size:1.6rem;margin-bottom:6px;display:block;color:var(--green);}
+    .role-option span{font-size:.85rem;font-weight:600;color:#1c2b1a;}
+    .role-option p{font-size:.72rem;color:var(--muted);margin-top:3px;}
+    input[name="service"]{display:none;}
+    .btn{width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;margin-top:4px;}
+    .btn:hover{background:#0f4a27;transform:translateY(-1px);}
+    .terms{text-align:center;font-size:.78rem;color:var(--muted);margin-top:14px;}
+    .login-link{text-align:center;margin-top:14px;font-size:.88rem;}
+    .login-link a{color:var(--green);text-decoration:none;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap">
+      <img src="/static/images/logo.png" alt="Logo">
+      <h1>Create Account</h1>
+      <p>Join the Feed Forward community</p>
+    </div>
+
+    <form class="signup-form" method="POST" action="/" id="signupForm">
+      <!-- Role selection -->
+      <label>I am a…</label>
+      <div class="role-grid">
+        <div class="role-option selected" id="opt-provider" onclick="selectRole('provider')">
+          <i class="fa fa-utensils"></i>
+          <span>Food Provider</span>
+          <p>Caterer / Mess / Restaurant</p>
+        </div>
+        <div class="role-option" id="opt-receiver" onclick="selectRole('receiver')">
+          <i class="fa fa-hand-holding-heart"></i>
+          <span>Food Receiver</span>
+          <p>NGO / Shelter / Organisation</p>
+        </div>
+      </div>
+      <input type="hidden" name="service" id="serviceInput" value="provider">
+
+      <div>
+        <label for="name">Organisation / Caterer Name</label>
+        <div class="form-group">
+          <i class="fa fa-building field-icon"></i>
+          <input type="text" id="name" name="username" placeholder="e.g. Grace Caterers" required>
+        </div>
+      </div>
+
+      <div>
+        <label for="email">Email Address</label>
+        <div class="form-group">
+          <i class="fa fa-envelope field-icon"></i>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <p class="error">{{ email_error }}</p>
+      </div>
+
+      <div>
+        <label for="password">Password</label>
+        <div class="form-group">
+          <i class="fa fa-lock field-icon"></i>
+          <input type="password" id="password" name="password" placeholder="••••••••" required>
+        </div>
+      </div>
+
+      <div>
+        <label for="confirm-password">Confirm Password</label>
+        <div class="form-group">
+          <i class="fa fa-shield-alt field-icon"></i>
+          <input type="password" id="confirm-password" placeholder="••••••••" required>
+        </div>
+        <p class="error" id="pwError"></p>
+      </div>
+
+      <button class="btn" type="submit"><i class="fa fa-user-plus"></i> &nbsp;Create Account</button>
+    </form>
+
+    <p class="terms">By signing up, you agree to our Terms of Service and Privacy Policy.</p>
+    <div class="login-link">Already have an account? <a href="/login">Log In</a></div>
+  </div>
+
+  <script>
+    function selectRole(role) {
+      document.getElementById('serviceInput').value = role;
+      document.getElementById('opt-provider').classList.toggle('selected', role === 'provider');
+      document.getElementById('opt-receiver').classList.toggle('selected', role === 'receiver');
+    }
+    document.getElementById('signupForm').addEventListener('submit', function(e) {
+      const pw  = document.getElementById('password').value;
+      const cpw = document.getElementById('confirm-password').value;
+      if (pw !== cpw) { e.preventDefault(); document.getElementById('pwError').textContent = 'Passwords do not match.'; }
+    });
+  </script>
+</body>
+</html>

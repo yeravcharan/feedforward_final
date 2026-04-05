@@ -1,0 +1,49 @@
+:root{--green:#1a6b3c;--lime:#7ec845;--cream:#faf7f2;--text:#1c2b1a;--muted:#6b7c6b;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif;}
+body{background:var(--cream);color:var(--text);}
+.navbar{background:var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:#fff;}
+.logo img{height:44px;}
+.nav-links{display:flex;gap:26px;}
+.nav-links a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.93rem;transition:.2s;}
+.nav-links a:hover{color:#fff;}
+.hero-about{background:linear-gradient(135deg,#0a3d20,#1a6b3c,#7ec845);min-height:40vh;display:flex;align-items:center;padding:80px 5%;color:#fff;text-align:center;justify-content:center;}
+.hero-content h1{font-family:'Playfair Display',serif;font-size:3rem;margin-bottom:12px;}
+.hero-content p{font-size:1.1rem;opacity:.88;}
+.story-section{display:grid;grid-template-columns:1fr 1fr;min-height:380px;}
+@media(max-width:768px){.story-section{grid-template-columns:1fr;}}
+.story-image{overflow:hidden;}
+.story-content{padding:60px 5%;display:flex;flex-direction:column;justify-content:center;}
+.story-content h2{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:16px;color:var(--green);}
+.story-content p{color:var(--muted);line-height:1.8;}
+.values-section{background:#fff;padding:80px 5%;text-align:center;}
+.values-section h2{font-family:'Playfair Display',serif;font-size:2.2rem;margin-bottom:40px;}
+.values-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:900px;margin:0 auto;}
+.value-card{background:var(--cream);border-radius:18px;padding:28px;transition:.25s;}
+.value-card:hover{transform:translateY(-6px);box-shadow:0 8px 24px rgba(0,0,0,.1);}
+.feature-icon{font-size:2.2rem;color:var(--lime);margin-bottom:14px;display:block;}
+.value-card h3{font-weight:700;margin-bottom:8px;}
+.value-card p{font-size:.88rem;color:var(--muted);}
+.timeline-section{padding:80px 5%;background:var(--cream);}
+.timeline-section h2{font-family:'Playfair Display',serif;font-size:2.2rem;text-align:center;margin-bottom:44px;}
+.timeline{display:flex;flex-direction:column;gap:0;max-width:700px;margin:0 auto;position:relative;}
+.timeline::before{content:'';position:absolute;left:60px;top:0;bottom:0;width:2px;background:var(--lime);}
+.timeline-item{display:flex;gap:24px;padding:0 0 32px 100px;position:relative;}
+.timeline-item h3{position:absolute;left:0;font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--green);background:var(--cream);padding:4px 0;width:52px;text-align:center;}
+.timeline-item h3::after{content:'';position:absolute;right:-22px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:var(--green);border:3px solid var(--lime);}
+.timeline-item p{color:var(--muted);line-height:1.7;padding-top:2px;}
+.team-section{padding:80px 5%;background:#fff;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;max-width:900px;margin:28px auto 0;}
+.team-member{text-align:center;}
+.member-image{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid var(--lime);margin-bottom:12px;}
+.team-member h3{font-weight:700;margin-bottom:4px;}
+.team-member p{font-size:.85rem;color:var(--muted);}
+footer{background:rgba(10,20,10,.92);padding:50px 5% 20px;color:rgba(255,255,255,.75);}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;margin-bottom:28px;}
+.footer-grid h3{color:#fff;margin-bottom:10px;}
+.footer-grid p,.footer-grid a{font-size:.88rem;color:rgba(255,255,255,.7);text-decoration:none;display:block;line-height:1.8;}
+.footer-grid a:hover{color:var(--lime);}
+.social-links{display:flex;gap:14px;margin-top:10px;}
+.social-links a{color:rgba(255,255,255,.7);font-size:1.1rem;display:inline;}
+.social-links a:hover{color:var(--lime);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:18px;color:rgba(255,255,255,.5);font-size:.85rem;}

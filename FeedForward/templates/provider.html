@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/static/images/favicon.svg">
+  <title>Provider — Feed Forward</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Leaflet (free, no API key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Routing Machine for routes -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"/>
+  <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
+  <style>
+    :root{--green:#1a6b3c;--lime:#7ec845;--cream:#faf7f2;--card:#fff;--text:#1c2b1a;--muted:#6b7c6b;--red:#e05252;--orange:#f59e0b;}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif;}
+    body{background:var(--cream);color:var(--text);min-height:100vh;}
+    header{background:var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+    .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;}
+    .brand img{height:42px;}
+    .brand-text{font-family:'Playfair Display',serif;font-size:1.35rem;color:#fff;}
+    .brand-sub{font-size:.7rem;color:rgba(255,255,255,.7);font-style:italic;}
+    nav a{color:rgba(255,255,255,.85);text-decoration:none;margin-left:22px;font-size:.92rem;transition:.2s;}
+    nav a:hover{color:#fff;}
+    .main{max-width:1200px;margin:0 auto;padding:36px 20px;}
+    h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:6px;}
+    .subtitle{color:var(--muted);margin-bottom:30px;}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;}
+    @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+    .card{background:var(--card);border-radius:18px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.07);}
+    .card h2{font-family:'Playfair Display',serif;font-size:1.35rem;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+    .card h2 i{color:var(--lime);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+    label{font-size:.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+    input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid #dde8d8;border-radius:10px;font-size:.95rem;font-family:inherit;background:#fcfdf9;transition:.2s;outline:none;}
+    input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,107,60,.1);}
+    .map-box{height:240px;border-radius:12px;overflow:hidden;border:1.5px solid #dde8d8;margin-top:8px;z-index:0;}
+    .btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;margin-top:6px;transition:.2s;}
+    .btn-green{background:var(--green);color:#fff;}
+    .btn-green:hover{background:#0f4a27;transform:translateY(-1px);}
+    .alert-success{background:#edfaf1;border:1px solid #a3dfbb;color:#1a6b3c;padding:13px 18px;border-radius:10px;margin-bottom:20px;font-weight:500;display:flex;align-items:center;gap:10px;}
+    .listing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:10px;}
+    .listing-card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:.25s;}
+    .listing-card:hover{transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.1);}
+    .listing-img{width:100%;height:160px;object-fit:cover;}
+    .listing-body{padding:16px;}
+    .listing-name{font-weight:700;font-size:1.05rem;margin-bottom:4px;}
+    .listing-meta{font-size:.82rem;color:var(--muted);line-height:1.7;}
+    .listing-meta i{width:14px;color:var(--green);}
+    .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600;margin-top:8px;}
+    .badge-green{background:#edfaf1;color:var(--green);}
+    .badge-red{background:#fdeaea;color:var(--red);}
+    .btn-del{background:none;border:1.5px solid #e5d5d5;color:var(--red);border-radius:8px;padding:6px 14px;font-size:.8rem;cursor:pointer;margin-top:10px;transition:.2s;}
+    .btn-del:hover{background:var(--red);color:#fff;}
+    .loc-btn{padding:9px 14px;background:var(--lime);border:none;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;color:#1a3a0e;margin-top:6px;display:inline-flex;align-items:center;gap:6px;transition:.2s;}
+    .loc-btn:hover{background:#6ab835;}
+    .search-note{font-size:.78rem;color:var(--muted);margin-top:4px;}
+    .loc-indicator{font-size:.8rem;color:var(--green);font-weight:600;margin-top:6px;display:none;}
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;z-index:9999;animation:slideUp .4s ease;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .nearby-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;}
+    .nearby-item{background:#f4faf6;border-radius:10px;padding:10px 14px;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;}
+    .nearby-item span{color:var(--muted);font-size:.78rem;}
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <img src="/static/images/logo.png" alt="Logo">
+    <div><div class="brand-text">Feed Forward</div><div class="brand-sub">From Surplus to Service</div></div>
+  </a>
+  <nav>
+    <a href="/"><i class="fa fa-home"></i> Home</a>
+    <a href="/delivery"><i class="fa fa-truck"></i> Deliveries</a>
+    <a href="/about">About</a>
+    <a href="/logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </nav>
+</header>
+
+<div class="main">
+  <h1>Provider Dashboard</h1>
+  <p class="subtitle">List surplus food and help your community.</p>
+
+  {% if success %}
+  <div class="alert-success"><i class="fa fa-check-circle"></i> Food listing added! Nearby receivers have been notified.</div>
+  {% endif %}
+
+  <div class="grid">
+    <!-- FORM -->
+    <div class="card">
+      <h2><i class="fa fa-plus-circle"></i> Add Food Listing</h2>
+      <form method="POST" action="/provider" enctype="multipart/form-data">
+        <div class="form-row">
+          <div>
+            <label>Food Name</label>
+            <input type="text" name="food-name" placeholder="e.g. Veg Biryani" required>
+          </div>
+          <div>
+            <label>Caterer / Mess Name</label>
+            <input type="text" name="mess-name" placeholder="Your mess name" required>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:14px;">
+          <div>
+            <label>Servings Available</label>
+            <input type="number" name="amount" placeholder="e.g. 30" min="1" required>
+          </div>
+          <div>
+            <label>Food Type</label>
+            <select name="food-type" required>
+              <option value="">Select type</option>
+              <option value="cooked">Cooked Meals</option>
+              <option value="fruits">Fruits & Vegetables</option>
+              <option value="dairy">Dairy Products</option>
+              <option value="baked">Baked Goods</option>
+              <option value="canned">Canned & Packaged</option>
+              <option value="snacks">Snacks & Sweets</option>
+              <option value="beverages">Beverages</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <label>Expires In (hours)</label>
+          <input type="number" name="expiry_hours" placeholder="e.g. 4 hours" min="0.5" step="0.5">
+        </div>
+        <div style="margin-top:14px;">
+          <label>Location</label>
+          <input type="text" id="locationSearch" placeholder="Type a place name and press Search…">
+          <input type="hidden" name="location" id="locationVal">
+          <input type="hidden" name="latitude"  id="latVal">
+          <input type="hidden" name="longitude" id="lngVal">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="loc-btn" onclick="searchLocation()"><i class="fa fa-search"></i> Search</button>
+            <button type="button" class="loc-btn" onclick="useMyLocation()"><i class="fa fa-crosshairs"></i> Use My Location</button>
+          </div>
+          <div class="loc-indicator" id="locOk"><i class="fa fa-check-circle"></i> Location pinned on map</div>
+          <p class="search-note">Click anywhere on the map below to pin your exact location.</p>
+          <div class="map-box" id="providerMap"></div>
+        </div>
+        <div style="margin-top:14px;">
+          <label>Food Photo</label>
+          <input type="file" name="food-image" accept="image/*">
+        </div>
+        <button class="btn btn-green" type="submit" style="margin-top:20px;"><i class="fa fa-paper-plane"></i> &nbsp;Submit Listing</button>
+      </form>
+    </div>
+
+    <!-- NEARBY MAP -->
+    <div class="card">
+      <h2><i class="fa fa-map-marked-alt"></i> Nearby Receivers</h2>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">Receivers within 10 km of your pinned location.</p>
+      <div id="nearbyMap" class="map-box" style="height:320px;"></div>
+      <button class="loc-btn" style="margin-top:12px;" onclick="refreshNearby()"><i class="fa fa-sync"></i> Refresh Nearby</button>
+      <div class="nearby-list" id="nearbyList"></div>
+    </div>
+  </div>
+
+  <!-- MY LISTINGS -->
+  <div style="margin-top:38px;">
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:18px;">My Listings</h2>
+    {% if my_listings %}
+    <div class="listing-grid" id="listingGrid">
+      {% for row in my_listings %}
+      <div class="listing-card" id="card-{{row[0]}}">
+        <img src="{{ row[9] if row[9] else '/static/images/logo.png' }}" alt="food" class="listing-img">
+        <div class="listing-body">
+          <div class="listing-name">{{ row[1] }}</div>
+          <div class="listing-meta">
+            <i class="fa fa-store"></i> {{ row[2] }}<br>
+            <i class="fa fa-users"></i> {{ row[3] }} servings &nbsp;|&nbsp;
+            <i class="fa fa-tag"></i> {{ row[4] }}<br>
+            <i class="fa fa-map-pin"></i> {{ row[5] }}<br>
+            {% if row[6] %}<i class="fa fa-clock"></i> Expires: {{ row[6].strftime('%d %b %Y, %I:%M %p') }}{% endif %}
+          </div>
+          {% if row[7] %}
+          <span class="badge badge-red"><i class="fa fa-times-circle"></i> Expired</span>
+          {% else %}
+          <span class="badge badge-green"><i class="fa fa-check-circle"></i> Active</span>
+          {% endif %}
+          <br>
+          <button class="btn-del" onclick="deleteListing({{row[0]}})"><i class="fa fa-trash"></i> Remove</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted);">No listings yet. Add your first food listing above!</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+// ── Map setup (Leaflet + OpenStreetMap, free, no API key) ─────────────────────
+let provMap, nearMap;
+let provMarker = null, nearMyMarker = null;
+let myLat = null, myLng = null;
+let nearMarkers = [];
+
+function initMaps() {
+  const defaultCenter = [12.8406, 80.1534]; // VIT Chennai default
+
+  // Provider location picker map
+  provMap = L.map('providerMap').setView(defaultCenter, 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(provMap);
+
+  provMap.on('click', function(e) {
+    pinLocation(e.latlng.lat, e.latlng.lng);
+    reverseGeocode(e.latlng.lat, e.latlng.lng);
+  });
+
+  // Nearby receivers map
+  nearMap = L.map('nearbyMap').setView(defaultCenter, 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(nearMap);
+}
+
+function pinLocation(lat, lng, label) {
+  myLat = lat; myLng = lng;
+  document.getElementById('latVal').value = lat;
+  document.getElementById('lngVal').value = lng;
+  if (!document.getElementById('locationVal').value)
+    document.getElementById('locationVal').value = label || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  if (provMarker) provMap.removeLayer(provMarker);
+  provMarker = L.marker([lat, lng]).addTo(provMap).bindPopup(label || 'Food location').openPopup();
+  provMap.setView([lat, lng], 15);
+  document.getElementById('locOk').style.display = 'block';
+  saveMyLocation(lat, lng, label || '');
+}
+
+function reverseGeocode(lat, lng) {
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+    .then(r => r.json()).then(d => {
+      const addr = d.display_name || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      document.getElementById('locationVal').value = addr;
+      document.getElementById('locationSearch').value = addr;
+      if (provMarker) provMarker.setPopupContent(addr);
+    }).catch(() => {});
+}
+
+function searchLocation() {
+  const q = document.getElementById('locationSearch').value.trim();
+  if (!q) return;
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`)
+    .then(r => r.json()).then(results => {
+      if (!results.length) { showToast('Location not found. Try a more specific search.'); return; }
+      const r = results[0];
+      pinLocation(parseFloat(r.lat), parseFloat(r.lon), r.display_name);
+      document.getElementById('locationVal').value = r.display_name;
+      document.getElementById('locationSearch').value = r.display_name;
+    }).catch(() => showToast('Search failed. Check your internet connection.'));
+}
+
+function useMyLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported by browser'); return; }
+  showToast('📍 Getting your location…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+    reverseGeocode(lat, lng);
+    pinLocation(lat, lng);
+    refreshNearby();
+  }, e => showToast('Location denied: ' + e.message));
+}
+
+function saveMyLocation(lat, lng, addr) {
+  fetch('/api/update-location', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({lat, lng, address: addr})
+  });
+}
+
+function refreshNearby() {
+  if (!myLat) { showToast('Pin your location first'); return; }
+  fetch(`/api/nearby-caterers?lat=${myLat}&lng=${myLng}&radius=15`)
+    .then(r => r.json()).then(caterers => {
+      // Clear old markers
+      nearMarkers.forEach(m => nearMap.removeLayer(m));
+      nearMarkers = [];
+      if (nearMyMarker) nearMap.removeLayer(nearMyMarker);
+
+      nearMap.setView([myLat, myLng], 13);
+
+      // My marker (green)
+      nearMyMarker = L.marker([myLat, myLng], {
+        icon: L.divIcon({className:'', html:'<div style="background:#1a6b3c;width:16px;height:16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.4);"></div>'})
+      }).addTo(nearMap).bindPopup('<b>Your Location</b>');
+      nearMarkers.push(nearMyMarker);
+
+      const listEl = document.getElementById('nearbyList');
+      listEl.innerHTML = caterers.length ? '' : '<p style="color:var(--muted);font-size:.85rem;padding:8px;">No receivers found nearby.</p>';
+
+      caterers.forEach(c => {
+        const m = L.marker([c.lat, c.lng]).addTo(nearMap)
+          .bindPopup(`<b>${c.name}</b><br>${c.address||''}<br>${c.distance_km} km away<br>${c.active_listings} active listings`);
+        nearMarkers.push(m);
+        listEl.innerHTML += `<div class="nearby-item"><div><b>${c.name}</b><br>${c.address||''}</div><span>${c.distance_km} km</span></div>`;
+      });
+    });
+}
+
+// ── Delete listing ────────────────────────────────────────────────────────────
+function deleteListing(id) {
+  if (!confirm('Remove this listing?')) return;
+  fetch(`/provider/delete/${id}`, {method: 'POST'})
+    .then(r => r.json()).then(d => {
+      if (d.ok) { document.getElementById('card-' + id)?.remove(); showToast('Listing removed'); }
+    });
+}
+
+// ── Real-time ─────────────────────────────────────────────────────────────────
+const socket = io();
+socket.on('food_expired', d => {
+  const card = document.getElementById('card-' + d.id);
+  if (card) {
+    const badge = card.querySelector('.badge');
+    if (badge) badge.outerHTML = '<span class="badge badge-red"><i class="fa fa-times-circle"></i> Expired</span>';
+  }
+  showToast(`⏰ "${d.food_name}" has expired`);
+});
+socket.on('order_placed', d => {
+  showToast(`📦 New order received! Order #${d.order_id}`);
+});
+
+// ── Push notifications ────────────────────────────────────────────────────────
+async function setupPush() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register('/static/sw.js');
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    const res = await fetch('/api/vapid-public-key').then(r => r.json());
+    if (!res.key) return;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: urlB64ToUint8(res.key)});
+    await fetch('/api/push-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(sub)});
+  } catch(e) {}
+}
+
+function urlB64ToUint8(b) {
+  const pad = '='.repeat((4 - b.length % 4) % 4);
+  const d = atob((b + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...d].map(c => c.charCodeAt(0)));
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 4000);
+}
+
+window.addEventListener('load', () => { initMaps(); setupPush(); });
+</script>
+</body>
+</html>

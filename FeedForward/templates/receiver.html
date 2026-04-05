@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/static/images/favicon.svg">
+  <title>Find Food — Feed Forward</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{--green:#1a6b3c;--lime:#7ec845;--cream:#faf7f2;--card:#fff;--text:#1c2b1a;--muted:#6b7c6b;--orange:#f59e0b;--red:#e05252;}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif;}
+    body{background:var(--cream);color:var(--text);}
+    header{background:var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+    .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;}
+    .brand img{height:42px;}
+    .brand-text{font-family:'Playfair Display',serif;font-size:1.35rem;color:#fff;}
+    nav a{color:rgba(255,255,255,.85);text-decoration:none;margin-left:22px;font-size:.92rem;transition:.2s;}
+    nav a:hover{color:#fff;}
+    .hero{background:linear-gradient(135deg,var(--green),#0f4a27);padding:36px 5%;text-align:center;color:#fff;}
+    .hero h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:8px;}
+    .controls{max-width:1200px;margin:24px auto 0;padding:0 20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+    .search-input{flex:1;min-width:200px;padding:11px 16px;border:1.5px solid #dde8d8;border-radius:12px;font-size:.95rem;background:#fff;outline:none;}
+    .filter-btn{padding:9px 16px;border:1.5px solid #dde8d8;border-radius:12px;background:#fff;cursor:pointer;font-size:.85rem;font-weight:600;transition:.2s;}
+    .filter-btn.active,.filter-btn:hover{background:var(--green);color:#fff;border-color:var(--green);}
+    .loc-btn{padding:9px 14px;background:var(--lime);border:none;border-radius:12px;cursor:pointer;font-size:.85rem;font-weight:600;color:#1a3a0e;display:flex;align-items:center;gap:6px;transition:.2s;}
+    .loc-btn:hover{background:#6ab835;}
+    /* Map panel */
+    .map-panel{max-width:1200px;margin:16px auto 0;padding:0 20px;}
+    #mapView{height:280px;border-radius:16px;overflow:hidden;border:1.5px solid #dde8d8;display:none;z-index:0;}
+    .toggle-map{background:none;border:1.5px solid var(--green);color:var(--green);padding:8px 16px;border-radius:10px;cursor:pointer;font-size:.85rem;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+    /* Cards */
+    .food-grid{max-width:1200px;margin:22px auto 40px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;}
+    .food-card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.07);transition:.25s;position:relative;}
+    .food-card:hover{transform:translateY(-4px);box-shadow:0 8px 28px rgba(0,0,0,.12);}
+    .food-card.expired{opacity:.5;pointer-events:none;}
+    .food-img{width:100%;height:180px;object-fit:cover;}
+    .food-body{padding:18px;}
+    .food-name{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:4px;}
+    .food-meta{font-size:.83rem;color:var(--muted);line-height:1.7;}
+    .food-meta i{width:14px;color:var(--green);}
+    .expiry-bar{height:5px;background:#e8f5e9;border-radius:4px;margin:10px 0;overflow:hidden;}
+    .expiry-fill{height:100%;border-radius:4px;background:linear-gradient(to right,var(--lime),var(--green));}
+    .countdown{font-size:.78rem;color:var(--orange);font-weight:600;margin-top:4px;}
+    .expired-overlay{position:absolute;top:14px;right:14px;background:var(--red);color:#fff;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:700;}
+    .btn-order{width:100%;padding:11px;background:var(--green);color:#fff;border:none;border-radius:12px;font-size:.93rem;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;}
+    .btn-order:hover{background:#0f4a27;}
+    .btn-mapview{width:100%;padding:9px;background:none;border:1.5px solid var(--green);color:var(--green);border-radius:12px;font-size:.83rem;font-weight:600;cursor:pointer;margin-top:8px;transition:.2s;}
+    .btn-mapview:hover{background:var(--green);color:#fff;}
+    .sub-banner{background:linear-gradient(135deg,#ff9a00,#e65c00);color:#fff;padding:13px 20px;text-align:center;font-weight:600;}
+    .sub-banner a{color:#fff;text-decoration:underline;}
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1;}
+    .empty-state i{font-size:3rem;margin-bottom:14px;display:block;opacity:.4;}
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;z-index:9999;}
+    .badge-dist{display:inline-block;background:#edfaf1;color:var(--green);padding:2px 8px;border-radius:12px;font-size:.72rem;font-weight:700;margin-left:6px;}
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <img src="/static/images/logo.png" alt="Logo">
+    <div><div class="brand-text">Feed Forward</div></div>
+  </a>
+  <nav>
+    <a href="/"><i class="fa fa-home"></i> Home</a>
+    {% if subscribed %}<a href="/delivery"><i class="fa fa-truck"></i> My Orders</a>{% endif %}
+    <a href="/subscribe"><i class="fa fa-star"></i> Subscribe</a>
+    <a href="/logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </nav>
+</header>
+
+{% if not subscribed %}
+<div class="sub-banner">🌟 Subscribe to unlock priority ordering & live delivery tracking! <a href="/subscribe">Get a plan →</a></div>
+{% endif %}
+
+<div class="hero">
+  <h1>🍲 Available Food Near You</h1>
+  <p>Real-time listings — updated instantly as food becomes available.</p>
+</div>
+
+<div class="controls">
+  <input class="search-input" id="searchInput" type="text" placeholder="🔍  Search food, caterer or location…" oninput="filterCards()">
+  <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+  <button class="filter-btn" onclick="setFilter(this,'cooked')">Cooked</button>
+  <button class="filter-btn" onclick="setFilter(this,'fruits')">Fruits</button>
+  <button class="filter-btn" onclick="setFilter(this,'dairy')">Dairy</button>
+  <button class="filter-btn" onclick="setFilter(this,'baked')">Baked</button>
+  <button class="loc-btn" onclick="sortByDistance()"><i class="fa fa-crosshairs"></i> Near Me</button>
+</div>
+
+<div class="map-panel">
+  <button class="toggle-map" onclick="toggleMap()"><i class="fa fa-map"></i> <span id="mapToggleText">Show Map</span></button>
+  <div id="mapView"></div>
+</div>
+
+<div class="food-grid" id="foodGrid">
+  {% if food_items %}
+    {% for item in food_items %}
+    <div class="food-card {% if item[9] %}expired{% endif %}"
+         data-type="{{ item[4] }}"
+         data-name="{{ item[1]|lower }}"
+         data-mess="{{ item[2]|lower }}"
+         data-loc="{{ item[5]|lower }}"
+         data-lat="{{ item[6] or '' }}"
+         data-lng="{{ item[7] or '' }}"
+         data-expiry="{{ item[8].isoformat() if item[8] else '' }}"
+         id="fcard-{{ item[0] }}">
+      {% if item[9] %}<div class="expired-overlay"><i class="fa fa-ban"></i> Expired</div>{% endif %}
+      <img src="{{ item[10] if item[10] else '/static/images/logo.png' }}" alt="food" class="food-img" loading="lazy">
+      <div class="food-body">
+        <div class="food-name">{{ item[1] }}</div>
+        <div class="food-meta">
+          <i class="fa fa-store"></i> {{ item[2] }}<br>
+          <i class="fa fa-users"></i> {{ item[3] }} servings &nbsp;|&nbsp;
+          <i class="fa fa-tag"></i> {{ item[4] }}<br>
+          <i class="fa fa-map-pin"></i> {{ item[5] }}
+        </div>
+        {% if item[8] and not item[9] %}
+        <div class="countdown" id="cd-{{ item[0] }}" data-expiry="{{ item[8].isoformat() }}">
+          <i class="fa fa-clock"></i> Calculating…
+        </div>
+        {% endif %}
+        <div class="expiry-bar"><div class="expiry-fill" id="bar-{{ item[0] }}" style="width:100%"></div></div>
+        {% if not item[9] %}
+        <button class="btn-order" onclick="placeOrder({{ item[0] }}, this)">
+          <i class="fa fa-shopping-bag"></i> Order This
+        </button>
+        {% if item[6] and item[7] %}
+        <button class="btn-mapview" onclick="focusOnMap({{ item[6] }}, {{ item[7] }}, '{{ item[2] }}')">
+          <i class="fa fa-map-marker-alt"></i> View on Map
+        </button>
+        {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <i class="fa fa-utensils"></i>
+      <p>No food available right now. Check back soon!</p>
+    </div>
+  {% endif %}
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+let recMap = null, mapOpen = false;
+let mapMarkers = [];
+let myLat = null, myLng = null;
+let currentFilter = 'all';
+
+// ── Map (Leaflet, free) ───────────────────────────────────────────────────────
+function initMap() {
+  recMap = L.map('mapView').setView([12.8406, 80.1534], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(recMap);
+
+  // Add all food listings that have coordinates
+  document.querySelectorAll('.food-card').forEach(card => {
+    const lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+    if (!lat || !lng) return;
+    const name = card.querySelector('.food-name').textContent;
+    const mess = card.dataset.mess;
+    const m = L.marker([lat, lng]).addTo(recMap)
+      .bindPopup(`<b>${name}</b><br>${mess}`);
+    mapMarkers.push({marker: m, card});
+  });
+}
+
+function toggleMap() {
+  const el = document.getElementById('mapView');
+  mapOpen = !mapOpen;
+  el.style.display = mapOpen ? 'block' : 'none';
+  document.getElementById('mapToggleText').textContent = mapOpen ? 'Hide Map' : 'Show Map';
+  if (mapOpen && !recMap) initMap();
+  else if (mapOpen && recMap) recMap.invalidateSize();
+}
+
+function focusOnMap(lat, lng, name) {
+  const el = document.getElementById('mapView');
+  if (!mapOpen) { el.style.display = 'block'; mapOpen = true; document.getElementById('mapToggleText').textContent = 'Hide Map'; }
+  if (!recMap) initMap();
+  setTimeout(() => { recMap.invalidateSize(); recMap.setView([lat, lng], 16); }, 100);
+  el.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ── Filters ───────────────────────────────────────────────────────────────────
+function setFilter(btn, type) {
+  currentFilter = type;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.food-card').forEach(c => {
+    const matchType = currentFilter === 'all' || c.dataset.type === currentFilter;
+    const matchQ = !q || (c.dataset.name + c.dataset.mess + c.dataset.loc).includes(q);
+    c.style.display = (matchType && matchQ) ? '' : 'none';
+  });
+}
+
+// ── Sort by distance ──────────────────────────────────────────────────────────
+function sortByDistance() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    myLat = pos.coords.latitude; myLng = pos.coords.longitude;
+    const grid = document.getElementById('foodGrid');
+    const cards = [...grid.querySelectorAll('.food-card')];
+    cards.sort((a, b) => calcDist(a) - calcDist(b));
+    cards.forEach(c => {
+      const d = calcDist(c);
+      let badge = c.querySelector('.badge-dist');
+      if (d < Infinity) {
+        if (!badge) { badge = document.createElement('span'); badge.className = 'badge-dist'; c.querySelector('.food-name').appendChild(badge); }
+        badge.textContent = d.toFixed(1) + ' km';
+      }
+      grid.appendChild(c);
+    });
+    showToast('📍 Sorted by distance');
+  }, e => showToast('Location access denied'));
+}
+
+function calcDist(card) {
+  const lat = parseFloat(card.dataset.lat), lng = parseFloat(card.dataset.lng);
+  if (!lat || !lng || !myLat) return Infinity;
+  const R = 6371, dLat = (lat - myLat) * Math.PI / 180, dLon = (lng - myLng) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(myLat*Math.PI/180) * Math.cos(lat*Math.PI/180) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+// ── Order ─────────────────────────────────────────────────────────────────────
+function placeOrder(foodId, btn) {
+  btn.disabled = true; btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Placing…';
+  fetch('/receiver/order', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({food_id:foodId})})
+    .then(r => r.json()).then(d => {
+      if (d.ok) {
+        showToast(`✅ Order #${d.order_id} placed! Track it in My Orders.`);
+        btn.innerHTML = '<i class="fa fa-check"></i> Ordered!';
+        btn.style.background = '#0f4a27';
+      } else {
+        showToast('❌ ' + d.error);
+        btn.disabled = false; btn.innerHTML = '<i class="fa fa-shopping-bag"></i> Order This';
+      }
+    });
+}
+
+// ── Countdown timers ──────────────────────────────────────────────────────────
+function updateCountdowns() {
+  document.querySelectorAll('[id^="cd-"]').forEach(el => {
+    const exp = new Date(el.dataset.expiry);
+    const diff = exp - Date.now();
+    if (diff <= 0) { el.textContent = '⏰ Expired now'; return; }
+    const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000);
+    el.innerHTML = `<i class="fa fa-clock"></i> ${h}h ${m}m remaining`;
+    const bar = document.getElementById('bar-' + el.id.replace('cd-', ''));
+    if (bar) {
+      // Estimate total = 24h default for bar width
+      const pct = Math.max(0, Math.min(100, (diff / (24 * 3600000)) * 100));
+      bar.style.width = pct + '%';
+      bar.style.background = pct > 50 ? '#7ec845' : pct > 20 ? '#f59e0b' : '#e05252';
+    }
+  });
+}
+setInterval(updateCountdowns, 30000);
+updateCountdowns();
+
+// ── Real-time (Socket.IO) ─────────────────────────────────────────────────────
+const socket = io();
+socket.on('food_expired', d => {
+  const card = document.getElementById('fcard-' + d.id);
+  if (card) {
+    card.classList.add('expired');
+    if (!card.querySelector('.expired-overlay'))
+      card.insertAdjacentHTML('afterbegin', '<div class="expired-overlay"><i class="fa fa-ban"></i> Expired</div>');
+  }
+  showToast(`⏰ "${d.food_name}" is now expired`);
+});
+socket.on('new_food', d => {
+  showToast(`🍱 New food: ${d.food_name} from ${d.mess_name}`);
+  setTimeout(() => location.reload(), 2500);
+});
+socket.on('food_removed', d => { document.getElementById('fcard-' + d.id)?.remove(); });
+
+// ── Push notifications ────────────────────────────────────────────────────────
+async function setupPush() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const reg = await navigator.serviceWorker.register('/static/sw.js');
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return;
+    const res = await fetch('/api/vapid-public-key').then(r => r.json());
+    if (!res.key) return;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: urlB64(res.key)});
+    await fetch('/api/push-subscribe', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(sub)});
+  } catch(e) {}
+}
+function urlB64(b) {
+  const p = '='.repeat((4 - b.length % 4) % 4);
+  const d = atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));
+  return Uint8Array.from([...d].map(c => c.charCodeAt(0)));
+}
+
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
+
+window.addEventListener('load', setupPush);
+</script>
+</body>
+</html>

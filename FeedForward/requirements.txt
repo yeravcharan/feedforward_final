@@ -1,0 +1,10 @@
+flask
+flask-socketio
+gunicorn
+eventlet
+cloudinary
+python-dotenv
+mysql-connector-python
+pywebpush
+cryptography
+razorpay

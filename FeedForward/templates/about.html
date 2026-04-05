@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — Feed Forward</title>
+  <link rel="icon" href="/static/images/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="/static/css/about.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="/static/images/logo.png" alt="Feed Forward Logo">
+      <span>Feed Forward</span>
+    </div>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/about">About</a>
+      <a href="/#contact">Contact</a>
+      {% if auth %}<a href="/logout">Logout</a>{% else %}<a href="/login">Login</a>{% endif %}
+    </div>
+  </nav>
+
+  <section class="hero-about">
+    <div class="hero-content">
+      <h1 class="hero-title">Our Mission</h1>
+      <p>Fighting food waste, feeding communities — one meal at a time.</p>
+    </div>
+  </section>
+
+  <section class="story-section">
+    <div class="story-image">
+      <img src="/static/images/kitchen.webp" alt="Community kitchen" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div class="story-content">
+      <h2>How Feed Forward Began</h2>
+      <p>Feed Forward was founded with a simple yet powerful mission: reduce food waste and bridge the gap between surplus food and those in need. What began as a small community effort has grown into a technology-driven platform connecting caterers, shelters, and NGOs.</p>
+      <br>
+      <p>We've partnered with hundreds of restaurants, college messes, and farms to ensure surplus food never goes to waste. With real-time listings, Google Maps delivery tracking, and push notifications, we make food rescue smarter and faster than ever.</p>
+    </div>
+  </section>
+
+  <section class="values-section">
+    <h2>Our Core Values</h2>
+    <div class="values-grid">
+      <div class="value-card"><i class="fas fa-hand-holding-heart feature-icon"></i><h3>Compassion</h3><p>We believe no one should go hungry while food goes to waste.</p></div>
+      <div class="value-card"><i class="fas fa-recycle feature-icon"></i><h3>Sustainability</h3><p>Reducing food waste through innovative tech solutions.</p></div>
+      <div class="value-card"><i class="fas fa-users feature-icon"></i><h3>Community</h3><p>Connecting donors and recipients for a hunger-free world.</p></div>
+      <div class="value-card"><i class="fas fa-map-marked-alt feature-icon"></i><h3>Technology</h3><p>Real-time maps, push alerts, and smart expiry tracking.</p></div>
+    </div>
+  </section>
+
+  <section class="timeline-section">
+    <h2>Our Journey</h2>
+    <div class="timeline">
+      <div class="timeline-item"><h3>2022</h3><p>Feed Forward was founded at VIT Chennai with a goal to connect caterers with shelters.</p></div>
+      <div class="timeline-item"><h3>2023</h3><p>Launched the food listing platform with Cloudinary image uploads and MySQL backend.</p></div>
+      <div class="timeline-item"><h3>2024</h3><p>Integrated Google Maps for live delivery tracking and added push notifications.</p></div>
+      <div class="timeline-item"><h3>2025</h3><p>Rolled out Razorpay subscription payments and real-time expiry management.</p></div>
+    </div>
+  </section>
+
+  <section class="team-section">
+    <h2 style="text-align:center;">Meet Our Team</h2>
+    <div class="team-grid">
+      <div class="team-member"><img src="/static/images/founder.webp" alt="Sumit" class="member-image"><h3>Sumit Kumar</h3><p>Founder & CEO</p></div>
+      <div class="team-member"><img src="/static/images/founder.webp" alt="Anubhav" class="member-image"><h3>Anubhav Jha</h3><p>Operations Lead</p></div>
+      <div class="team-member"><img src="/static/images/founder.webp" alt="Yerav" class="member-image"><h3>Yerav Aaron</h3><p>Community Outreach</p></div>
+      <div class="team-member"><img src="/static/images/founder.webp" alt="Adityaraj" class="member-image"><h3>Adityaraj</h3><p>Product Manager</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid" id="contact">
+      <div>
+        <h3>About Us</h3>
+        <p>Join us in rescuing food and feeding communities.</p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <p><a href="/receiver">Browse Food</a></p>
+        <p><a href="/subscribe">Subscription</a></p>
+        <p><a href="/delivery">Track Delivery</a></p>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <p>VIT Chennai,<br>Vandalur-Kelambakkam road, 600127</p>
+        <a href="mailto:sumitkumar.patnaik2023@vitstudent.ac.in">sumitkumar.patnaik2023@vitstudent.ac.in</a>
+        <p>+91 8109101249</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p style="text-align:center;">&copy; 2025 Feed Forward. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

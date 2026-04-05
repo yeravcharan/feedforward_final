@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/static/images/favicon.svg">
+  <title>Delivery Tracking — Feed Forward</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{--green:#1a6b3c;--lime:#7ec845;--cream:#faf7f2;--card:#fff;--text:#1c2b1a;--muted:#6b7c6b;--orange:#f59e0b;--red:#e05252;--blue:#2980b9;}
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'DM Sans',sans-serif;}
+    body{background:var(--cream);color:var(--text);}
+    header{background:var(--green);padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:999;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+    .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;}
+    .brand img{height:42px;}
+    .brand-text{font-family:'Playfair Display',serif;font-size:1.35rem;color:#fff;}
+    nav a{color:rgba(255,255,255,.85);text-decoration:none;margin-left:22px;font-size:.92rem;}
+    nav a:hover{color:#fff;}
+    .main{max-width:1200px;margin:0 auto;padding:32px 20px;}
+    h1{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:4px;}
+    .sub{color:var(--muted);margin-bottom:24px;}
+    .layout{display:grid;grid-template-columns:360px 1fr;gap:24px;}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+    /* Order list */
+    .orders-panel h3{font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:14px;}
+    .orders-list{display:flex;flex-direction:column;gap:12px;max-height:72vh;overflow-y:auto;padding-right:4px;}
+    .order-card{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);cursor:pointer;border:2px solid transparent;transition:.2s;}
+    .order-card:hover,.order-card.active{border-color:var(--green);}
+    .order-num{font-size:.75rem;color:var(--muted);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em;}
+    .order-name{font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:4px;}
+    .order-meta{font-size:.82rem;color:var(--muted);line-height:1.6;}
+    .order-meta i{width:13px;}
+    /* Status pill */
+    .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.73rem;font-weight:700;margin-top:8px;transition:all .3s ease;}
+    .pill-pending  {background:#fff8e1;color:#b7791f;}
+    .pill-assigned {background:#e8f4fd;color:var(--blue);}
+    .pill-picked   {background:#eaf4f8;color:#1a6b8a;}
+    .pill-delivered{background:#edfaf1;color:var(--green);}
+    .pill-cancelled{background:#fdeaea;color:var(--red);}
+    /* Map card */
+    .map-card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.08);display:flex;flex-direction:column;}
+    /* Step bar */
+    .steps{display:flex;align-items:flex-start;padding:18px 20px 12px;gap:0;}
+    .step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative;}
+    .step::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:2px;background:#e5e5e5;z-index:0;}
+    .step:first-child::before{display:none;}
+    .step-dot{width:26px;height:26px;border-radius:50%;background:#e5e5e5;color:#999;display:flex;align-items:center;justify-content:center;font-size:.72rem;z-index:1;transition:.4s;}
+    .step-dot.done{background:var(--green);color:#fff;}
+    .step-dot.active{background:var(--lime);color:#1a3a0e;box-shadow:0 0 0 4px rgba(126,200,69,.3);}
+    .step-label{font-size:.66rem;color:var(--muted);margin-top:6px;text-align:center;font-weight:600;}
+    /* Map */
+    #deliveryMap{flex:1;min-height:380px;z-index:0;}
+    /* Footer controls */
+    .map-footer{padding:14px 18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid #f0f0f0;}
+    .map-info{flex:1;font-size:.84rem;color:var(--muted);}
+    .btn{padding:10px 16px;border:none;border-radius:10px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;}
+    .btn-green{background:var(--green);color:#fff;}
+    .btn-green:hover{background:#0f4a27;}
+    .btn-outline{background:none;border:1.5px solid var(--green);color:var(--green);}
+    .btn-outline:hover{background:var(--green);color:#fff;}
+    .btn-orange{background:var(--orange);color:#fff;}
+    .status-select{padding:9px 12px;border:1.5px solid #dde8d8;border-radius:10px;font-size:.86rem;background:#fcfdf9;font-family:inherit;outline:none;}
+    /* Empty */
+    .empty{text-align:center;padding:60px 20px;color:var(--muted);}
+    .empty i{font-size:2.5rem;margin-bottom:14px;display:block;opacity:.4;}
+    /* Toast */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:14px 22px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);display:none;z-index:9999;max-width:320px;}
+    /* Status update flash */
+    @keyframes flashGreen{0%,100%{background:var(--card)}50%{background:#edfaf1}}
+    .order-card.flash{animation:flashGreen .6s ease;}
+    /* Live dot */
+    .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e05252;margin-left:6px;animation:blink 1.2s infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">
+    <img src="/static/images/logo.png" alt="Logo">
+    <div><div class="brand-text">Feed Forward</div></div>
+  </a>
+  <nav>
+    <a href="/"><i class="fa fa-home"></i> Home</a>
+    {% if service == 'receiver' %}<a href="/receiver"><i class="fa fa-utensils"></i> Browse Food</a>{% endif %}
+    {% if service == 'provider' %}<a href="/provider"><i class="fa fa-plus"></i> Add Food</a>{% endif %}
+    <a href="/logout"><i class="fa fa-sign-out-alt"></i> Logout</a>
+  </nav>
+</header>
+
+<div class="main">
+  <h1>🚚 Delivery Tracking <span class="live-dot" title="Live updates active"></span></h1>
+  <p class="sub">
+    {% if service == 'provider' %}Update order status as you pack and dispatch food.
+    {% else %}Track your food orders in real-time. Status updates appear instantly.{% endif %}
+  </p>
+
+  {% if orders %}
+  <div class="layout">
+    <!-- ORDER LIST -->
+    <div class="orders-panel">
+      <h3>
+        {% if service == 'provider' %}Incoming Orders{% else %}My Orders{% endif %}
+        <span style="font-size:.8rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;">({{ orders|length }})</span>
+      </h3>
+      <div class="orders-list">
+        {% for o in orders %}
+        <div class="order-card" id="oc-{{ o[0] }}"
+             data-status="{{ o[6] }}"
+             data-food-lat="{{ o[4] or '' }}"
+             data-food-lng="{{ o[5] or '' }}"
+             data-dlat="{{ o[7] or '' }}"
+             data-dlng="{{ o[8] or '' }}"
+             onclick="selectOrder({{ o[0] }})">
+          <div class="order-num">ORDER #{{ o[0] }}</div>
+          <div class="order-name">{{ o[1] }}</div>
+          <div class="order-meta">
+            <i class="fa fa-store" style="color:var(--green);"></i> {{ o[2] }}<br>
+            <i class="fa fa-map-pin" style="color:var(--green);"></i> {{ o[3] }}<br>
+            {% if service == 'provider' %}
+            <i class="fa fa-building" style="color:var(--green);"></i> From: {{ o[9] }}
+            {% else %}
+            <i class="fa fa-utensils" style="color:var(--green);"></i> Caterer: {{ o[10] }}
+            {% endif %}
+          </div>
+          <span class="pill pill-{{ o[6] }}" id="pill-{{ o[0] }}">
+            {% if o[6]=='pending' %}<i class="fa fa-clock"></i>
+            {% elif o[6]=='assigned' %}<i class="fa fa-motorcycle"></i>
+            {% elif o[6]=='picked' %}<i class="fa fa-box"></i>
+            {% elif o[6]=='delivered' %}<i class="fa fa-check-circle"></i>
+            {% else %}<i class="fa fa-times-circle"></i>{% endif %}
+            {{ o[6].upper() }}
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- MAP + CONTROLS -->
+    <div class="map-card">
+      <!-- Progress steps -->
+      <div class="steps" id="stepsBar">
+        <div class="step"><div class="step-dot" id="sdot-pending"><i class="fa fa-clock"></i></div><div class="step-label">Pending</div></div>
+        <div class="step"><div class="step-dot" id="sdot-assigned"><i class="fa fa-motorcycle"></i></div><div class="step-label">Assigned</div></div>
+        <div class="step"><div class="step-dot" id="sdot-picked"><i class="fa fa-box"></i></div><div class="step-label">Packed</div></div>
+        <div class="step"><div class="step-dot" id="sdot-delivered"><i class="fa fa-check"></i></div><div class="step-label">Delivered</div></div>
+      </div>
+
+      <div id="deliveryMap"></div>
+
+      <div class="map-footer">
+        <span class="map-info" id="mapInfo">← Select an order to view details</span>
+
+        <!-- Provider controls -->
+        {% if service == 'provider' %}
+        <select class="status-select" id="statusSel">
+          <option value="pending">⏳ Pending</option>
+          <option value="assigned">🏍️ Assigned to delivery</option>
+          <option value="picked">📦 Packed & Ready</option>
+          <option value="delivered">✅ Delivered</option>
+          <option value="cancelled">❌ Cancelled</option>
+        </select>
+        <button class="btn btn-green" onclick="updateStatus()"><i class="fa fa-save"></i> Update Status</button>
+        <button class="btn btn-outline" onclick="toggleShareLocation()" id="shareBtn"><i class="fa fa-location-arrow"></i> Share Location</button>
+        {% else %}
+        <!-- Receiver: read-only view -->
+        <span style="font-size:.83rem;color:var(--muted);"><i class="fa fa-info-circle"></i> Status updates appear here automatically when the caterer updates them.</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty">
+    <i class="fa fa-inbox"></i>
+    <p>No orders yet.</p>
+    {% if service == 'receiver' %}
+    <a href="/receiver" style="color:var(--green);font-weight:600;margin-top:10px;display:inline-block;">Browse available food →</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+const MY_SERVICE = "{{ service }}";
+const MY_EMAIL   = "{{ email }}";
+const STEPS = ['pending', 'assigned', 'picked', 'delivered'];
+
+let dMap = null, selectedOrderId = null;
+let foodMarker = null, deliveryMarker = null;
+let shareInterval = null, sharing = false;
+
+// ── Init Leaflet map ──────────────────────────────────────────────────────────
+function initMap() {
+  dMap = L.map('deliveryMap').setView([12.8406, 80.1534], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(dMap);
+}
+
+// ── Custom icons ──────────────────────────────────────────────────────────────
+function makeIcon(emoji, bg) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="background:${bg};border:2.5px solid #fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.3);">${emoji}</div>`,
+    iconAnchor: [18, 18]
+  });
+}
+
+// ── Select an order ───────────────────────────────────────────────────────────
+function selectOrder(id) {
+  selectedOrderId = id;
+  document.querySelectorAll('.order-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById('oc-' + id);
+  card.classList.add('active');
+
+  const status  = card.dataset.status;
+  const foodLat = parseFloat(card.dataset.foodLat);
+  const foodLng = parseFloat(card.dataset.foodLng);
+  const dLat    = parseFloat(card.dataset.dlat);
+  const dLng    = parseFloat(card.dataset.dlng);
+
+  // Sync status selector (provider only)
+  const sel = document.getElementById('statusSel');
+  if (sel) sel.value = status;
+
+  // Update step bar
+  renderSteps(status);
+
+  // Map info
+  document.getElementById('mapInfo').textContent = `Order #${id} — ${status.toUpperCase()}`;
+
+  if (!dMap) initMap();
+
+  // Clear old markers
+  if (foodMarker)     { dMap.removeLayer(foodMarker);     foodMarker = null; }
+  if (deliveryMarker) { dMap.removeLayer(deliveryMarker); deliveryMarker = null; }
+
+  if (!isNaN(foodLat) && !isNaN(foodLng) && foodLat !== 0) {
+    foodMarker = L.marker([foodLat, foodLng], {icon: makeIcon('🍱', '#1a6b3c')})
+      .addTo(dMap).bindPopup('<b>Food Source</b>');
+    dMap.setView([foodLat, foodLng], 14);
+  }
+
+  if (!isNaN(dLat) && !isNaN(dLng) && dLat !== 0) {
+    deliveryMarker = L.marker([dLat, dLng], {icon: makeIcon('🚚', '#f59e0b')})
+      .addTo(dMap).bindPopup('<b>Last known delivery location</b>');
+    if (!isNaN(foodLat) && foodLat !== 0) {
+      dMap.fitBounds([[foodLat, foodLng], [dLat, dLng]], {padding: [40, 40]});
+    }
+  }
+
+  // Invalidate map size (it may have been hidden)
+  setTimeout(() => dMap && dMap.invalidateSize(), 100);
+}
+
+// ── Render step progress bar ──────────────────────────────────────────────────
+function renderSteps(status) {
+  const idx = STEPS.indexOf(status);
+  STEPS.forEach((s, i) => {
+    const dot = document.getElementById('sdot-' + s);
+    if (!dot) return;
+    dot.className = 'step-dot' + (i < idx ? ' done' : i === idx ? ' active' : '');
+  });
+}
+
+// ── Provider: update order status ─────────────────────────────────────────────
+function updateStatus() {
+  if (!selectedOrderId) { showToast('Select an order first'); return; }
+  const status = document.getElementById('statusSel').value;
+  fetch('/api/update-order-status', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({order_id: selectedOrderId, status})
+  }).then(r => r.json()).then(d => {
+    if (d.ok) {
+      applyStatusUpdate(selectedOrderId, status);
+      showToast('✅ Status updated → ' + status.toUpperCase());
+    }
+  });
+}
+
+// ── Apply a status update to the UI (called both locally and via socket) ──────
+function applyStatusUpdate(orderId, status) {
+  const card = document.getElementById('oc-' + orderId);
+  if (!card) return;
+
+  // Update data attribute
+  card.dataset.status = status;
+
+  // Update pill
+  const pillIcons = {pending:'fa-clock', assigned:'fa-motorcycle', picked:'fa-box', delivered:'fa-check-circle', cancelled:'fa-times-circle'};
+  const pillLabels = {pending:'PENDING', assigned:'ASSIGNED', picked:'PICKED', delivered:'DELIVERED', cancelled:'CANCELLED'};
+  const pill = document.getElementById('pill-' + orderId);
+  if (pill) {
+    pill.className = `pill pill-${status}`;
+    pill.innerHTML = `<i class="fa ${pillIcons[status] || 'fa-circle'}"></i> ${pillLabels[status] || status.toUpperCase()}`;
+  }
+
+  // Flash the card to draw attention
+  card.classList.remove('flash');
+  void card.offsetWidth; // reflow to restart animation
+  card.classList.add('flash');
+  setTimeout(() => card.classList.remove('flash'), 700);
+
+  // If this is the selected order, update step bar and selector
+  if (orderId == selectedOrderId) {
+    renderSteps(status);
+    const sel = document.getElementById('statusSel');
+    if (sel) sel.value = status;
+    document.getElementById('mapInfo').textContent = `Order #${orderId} — ${status.toUpperCase()}`;
+  }
+}
+
+// ── Provider: share live location ─────────────────────────────────────────────
+function toggleShareLocation() {
+  if (!selectedOrderId) { showToast('Select an order first'); return; }
+  const btn = document.getElementById('shareBtn');
+  if (sharing) {
+    clearInterval(shareInterval); shareInterval = null; sharing = false;
+    btn.innerHTML = '<i class="fa fa-location-arrow"></i> Share Location';
+    btn.className = 'btn btn-outline';
+    showToast('📍 Location sharing stopped');
+  } else {
+    if (!navigator.geolocation) { showToast('Geolocation not supported'); return; }
+    sharing = true;
+    btn.innerHTML = '<i class="fa fa-stop-circle"></i> Stop Sharing';
+    btn.className = 'btn btn-orange';
+    showToast('📍 Sharing live location…');
+    shareInterval = setInterval(() => {
+      navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        fetch('/api/update-delivery-location', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({order_id: selectedOrderId, lat, lng})
+        });
+      });
+    }, 5000);
+  }
+}
+
+// ── Socket.IO real-time events ────────────────────────────────────────────────
+const socket = io();
+
+// Status update — received by BOTH provider and receiver
+socket.on('order_status', d => {
+  const orderId = d.order_id;
+  const status  = d.status;
+  applyStatusUpdate(orderId, status);
+
+  // Show a toast to the person who didn't trigger this (i.e. receiver)
+  if (MY_SERVICE === 'receiver') {
+    const statusMessages = {
+      pending:   '⏳ Your order is pending confirmation.',
+      assigned:  '🏍️ A delivery person has been assigned!',
+      picked:    '📦 Your food has been packed and is ready!',
+      delivered: '✅ Your food has been delivered! Enjoy your meal 🍱',
+      cancelled: '❌ Your order was cancelled.'
+    };
+    showToast(statusMessages[status] || `Order #${orderId}: ${status.toUpperCase()}`);
+  }
+});
+
+// Live delivery location update
+socket.on('delivery_update', d => {
+  if (d.order_id != selectedOrderId || !dMap) return;
+  const pos = [parseFloat(d.lat), parseFloat(d.lng)];
+  if (deliveryMarker) {
+    deliveryMarker.setLatLng(pos);
+  } else {
+    deliveryMarker = L.marker(pos, {icon: makeIcon('🚚', '#f59e0b')}).addTo(dMap).bindPopup('<b>Delivery</b>');
+  }
+  dMap.panTo(pos);
+  // Update stored dlat/dlng on card
+  const card = document.getElementById('oc-' + d.order_id);
+  if (card) { card.dataset.dlat = d.lat; card.dataset.dlng = d.lng; }
+});
+
+socket.on('order_placed', d => {
+  if (MY_SERVICE === 'provider') showToast(`📦 New order received! #${d.order_id}`);
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.style.display = 'none', 5000);
+}
+
+window.addEventListener('load', initMap);
+</script>
+</body>
+</html>
